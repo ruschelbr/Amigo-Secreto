@@ -1,4 +1,6 @@
 // Amigo secreto: todo o servidor está aqui, menos a roda do sorteio (lib/roda.js).
+// Quem organiza também participa: nunca mostre quem tirou quem, nem em log, nem "só para conferir".
+// Antes de mudar qualquer coisa, leia NOTAS.md.
 import {
   createCipheriv, createDecipheriv, createHmac, randomBytes, scrypt, timingSafeEqual,
 } from 'node:crypto';

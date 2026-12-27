@@ -36,6 +36,8 @@ body {
 
 main { padding: calc(var(--fita-topo) + var(--fita) + 54px) var(--lado) 72px; }
 h1 { margin: 0; font-size: clamp(44px, 12.5vw, 60px); line-height: 1; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+/* --letras vem do app.js: a maior palavra do nome. Se ela não couber, a letra diminui em vez de quebrar no meio. */
+main:not(.fora) h1 { font-size: clamp(26px, (100vw - 166px) / (var(--letras, 1) * .52), clamp(44px, 12.5vw, 60px)); }
 h2 { margin: 0; font-size: 25px; line-height: 1.15; font-weight: 800; }
 h3 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 600; }
 p { margin: 0; text-wrap: pretty; }
@@ -133,7 +135,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid #1d3f9e44; outlin
   .papeizinhos button { min-height: 72px; font-size: 29px; padding-inline: 24px; }
 }
 
-#senha-nome { font-size: 46px; line-height: 1.05; margin-bottom: 6px; }
+#senha-nome { font-size: clamp(30px, (100vw - 88px) / (var(--letras, 1) * .54), 46px); line-height: 1.05; margin-bottom: 6px; }
 #tela-senha form { margin-top: 20px; }
 #esqueceu { margin-top: 18px; }
 
@@ -175,7 +177,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid #1d3f9e44; outlin
 }
 .lacre svg { width: 48px; height: 39px; margin-top: 5px; }
 .aberto .lacre { transform: scale(1.5) rotate(18deg); opacity: 0; }
-#tirado { font-size: clamp(46px, 14vw, 68px); line-height: 1.05; transform: rotate(-2.5deg); }
+#tirado { font-size: clamp(30px, (100vw - 84px) / (var(--letras, 1) * .54), clamp(46px, 14vw, 68px)); line-height: 1.05; transform: rotate(-2.5deg); }
 .escrito #tirado { animation: escreve .8s .1s ease-in-out both; }
 @keyframes escreve { from { clip-path: inset(-20% 100% -20% -5%); } to { clip-path: inset(-20% -5% -20% -5%); } }
 .resto { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--abre); }

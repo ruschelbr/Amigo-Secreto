@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
 const junta = nomes => new Intl.ListFormat('pt-BR').format(nomes);
+const poeNome = (id, texto) => { $(id).textContent = texto; $(id).style.setProperty('--letras', Math.max(...texto.split(' ').map(p => p.length))); };
 const entraram = (n, total) => `Já ${n === 1 ? 'entrou' : 'entraram'} ${n} de ${total}.`;
 const antes = {};
 const novidade = (chave, valor) => antes[chave] !== (antes[chave] = JSON.stringify(valor)); // evita redesenhar à toa
@@ -78,6 +79,8 @@ function linhasCombinadas() {
   return [data, lugar, valor && `Presente: ${valor}`].filter(Boolean);
 }
 
+const naTela = texto => texto.replace(/R\$ (?=\d)/g, 'R$$\u00a0'); // "R$" e o número não se separam no fim da linha
+
 /* ---------- telas ---------- */
 
 function leConvite() {
@@ -112,13 +115,13 @@ function desenha() {
     convida: !dentro && !escolhida, combinados: dentro && linhasCombinadas().length, sair: dentro,
   })) $(tela).hidden = !mostra;
   $('pagina').classList.toggle('fora', !dentro);
-  $('titulo').textContent = dentro ? `Oi, ${E.eu.nome}` : 'Amigo secreto';
+  poeNome('titulo', dentro ? `Oi, ${E.eu.nome}` : 'Amigo secreto');
   $('convida').textContent = E.montar ? 'Primeiro a lista de nomes. Depois é só mandar o link para o grupo.'
     : 'Toque no seu nome, abra seu papelzinho e não conte para ninguém.';
   for (const e of document.querySelectorAll('.organizador')) e.textContent = E.organizador;
   desenhaContagem();
   if (dentro) {
-    if (novidade('combinados', linhasCombinadas())) $('combinados').replaceChildren(...linhasCombinadas().map(textContent => el('li', { textContent })));
+    if (novidade('combinados', linhasCombinadas())) $('combinados').replaceChildren(...linhasCombinadas().map(linha => el('li', { textContent: naTela(linha) })));
     desenhaBilhete();
     desenhaSugestao();
     $('painel').hidden = !E.painel;
@@ -154,7 +157,7 @@ function desenhaNomes() {
 function desenhaSenha() {
   const nova = !escolhida.entrou;
   const barrada = escolhida.trancado && convite?.id !== escolhida.id;
-  $('senha-nome').textContent = $('usuario').value = escolhida.nome;
+  poeNome('senha-nome', $('usuario').value = escolhida.nome);
   $('senha-texto').textContent = barrada
     ? `O sorteio já saiu, e este nome ainda não tem senha. Para ninguém abrir seu papelzinho antes de você, a entrada agora é só pelo link pessoal. Peça o seu para ${E.organizador}.`
     : nova ? 'É sua primeira vez aqui. Crie uma senha para só você abrir seu papelzinho.' : '';
@@ -164,10 +167,8 @@ function desenhaSenha() {
   $('repete').required = nova;
   $('senha').autocomplete = nova ? 'new-password' : 'current-password';
   $('entrar').textContent = nova ? 'Criar senha e entrar' : 'Entrar';
-  $('esqueceu').hidden = barrada;
-  $('esqueceu').textContent = nova ? 'Use pelo menos 4 letras ou números.'
-    : escolhida.nome === E.organizador ? 'Esqueceu a senha? O README do projeto explica como criar outra.'
-    : `Esqueceu a senha? Peça para ${E.organizador} zerar.`;
+  $('esqueceu').hidden = barrada || (!nova && escolhida.nome === E.organizador);
+  $('esqueceu').textContent = nova ? 'Use pelo menos 4 letras ou números.' : `Esqueceu a senha? Peça para ${E.organizador} zerar.`;
 }
 
 /* ---------- papelzinho ---------- */
@@ -181,7 +182,7 @@ function fecha(jaJa) {
   $('resto').inert = true;
   if (E?.sorteio === 'sim') desenhaPorFora();
   clearTimeout(limpando);
-  const limpa = () => { $('tirado').textContent = ''; $('tirado-sugestao').textContent = ''; $('pergunta-feita').textContent = ''; };
+  const limpa = () => { poeNome('tirado', ''); $('tirado-sugestao').textContent = ''; $('pergunta-feita').textContent = ''; };
   if (jaJa) limpa(); else limpando = setTimeout(limpa, 650);
 }
 
@@ -200,7 +201,7 @@ async function abre() {
 
 function escreveTirado() {
   const { nome, sugestao, pergunta } = E.tirei;
-  if ($('tirado').textContent !== nome) $('tirado').textContent = nome;
+  if ($('tirado').textContent !== nome) poeNome('tirado', nome);
   // links viram links; o resto entra como texto puro
   $('tirado-sugestao').replaceChildren(...(sugestao || `${nome} ainda não escreveu nada. Passe aqui outro dia ou faça uma pergunta.`)
     .split(/(https?:\/\/\S+)/).map(parte => {
@@ -374,7 +375,7 @@ function desenhaPainel() {
   $('whats').href = noWhats(recadoDoGrupo());
 
   const nomeDe = id => pessoas.find(p => p.id === id).nome;
-  $('combinados-resumo').textContent = linhasCombinadas().join(' · ') || 'Ainda não combinado';
+  $('combinados-resumo').textContent = naTela(linhasCombinadas().join(' · ')) || 'Ainda não combinado';
   if (!$('ajuste-combinados').open) for (const campo of ['dia', 'hora', 'lugar', 'valor']) $(campo).value = E.combinados?.[campo] ?? '';
   $('regras-resumo').textContent = regras.map(([a, b]) => `${nomeDe(a)} e ${nomeDe(b)}`).join(' · ') || 'Todo mundo pode tirar todo mundo';
   if (novidade('regras', [regras, pessoas.map(p => [p.id, p.nome])])) desenhaRegras(nomeDe);

@@ -36,13 +36,43 @@ O Supabase também tem plano grátis, mas pausa o projeto depois de uma semana c
 
 **Alguém não entrou antes do sorteio.** Mande o link pessoal dessa pessoa. Depois do sorteio, um nome sem senha só entra por ele, para ninguém abrir o papelzinho no lugar do dono.
 
-**Quem organiza esqueceu a própria senha.** Na Vercel, abra **Storage**, o banco e **Open in Neon**. No **SQL Editor**, rode a linha abaixo. Em seguida, entre no site e crie outra.
+## Se algo der errado
+
+Quase tudo se resolve no próprio site, em **Organizar**. Mexa no banco só quando não houver outro jeito.
+
+### O site não abre
+
+- **"Falta ligar o banco de dados":** na Vercel, confira em **Storage** se o banco continua conectado ao projeto. Depois, em **Deployments**, faça um **Redeploy**.
+- **"O site não conseguiu falar com o banco":** espere um minuto e toque em **Tentar de novo**. Se continuar, abra o banco no Neon e veja se tem algum aviso.
+- **Parou depois de uma mudança no código:** em **Deployments**, abra o menu **⋯** da publicação anterior e escolha **Instant Rollback**. O site volta em segundos, e o banco não muda.
+
+### Mexer no banco
+
+Na Vercel, abra **Storage**, o banco e **Open in Neon**. No Neon, abra **SQL Editor**, cole o comando e toque em **Run**.
+
+**Antes de mudar qualquer coisa, faça uma cópia.** No Neon, abra **Backup & Restore** e toque em **Create snapshot**. O plano grátis guarda uma.
+
+**Ver como está, sem estragar a surpresa.** Este comando só olha:
+
+    select nome, admin as organiza, senha is not null as tem_senha, sugestao <> '' as tem_sugestao from pessoas order by nome;
+
+Prefira ele a abrir a tabela `pessoas`, que mostra as sugestões e as perguntas de todo mundo.
+
+**Quem organiza esqueceu a própria senha.** Rode a linha abaixo e, logo em seguida, entre no site e crie outra. O resto continua igual.
 
     update pessoas set senha = null where admin;
 
-**Começar do zero.** No mesmo lugar, rode a linha abaixo. Ela apaga tudo: nomes, senhas, sugestões e sorteio.
+**"Muitas tentativas".** O bloqueio passa sozinho em alguns minutos. Para liberar na hora:
+
+    update pessoas set erros = 0, bloqueada_ate = null;
+
+**Apagou ou mudou algo sem querer.** Em **Backup & Restore**, o Neon volta o banco para qualquer momento das últimas 6 horas. O que a família fez depois desse momento se perde.
+
+**Começar do zero.** Esta linha apaga tudo: nomes, senhas, sugestões e sorteio.
 
     drop table if exists regras, pessoas, config;
+
+Não mexa na tabela `config` nem na coluna `tirou`. Ali ficam a chave e o resultado do sorteio, e mudar qualquer uma estraga o resultado.
 
 ## Quem consegue ver o quê
 
@@ -57,6 +87,8 @@ Dois limites, para ninguém ter surpresa:
 - No banco, os pares ficam cifrados, mas a chave está lá também. O dono do projeto na Vercel conseguiria abrir os pares se fizesse isso de propósito.
 
 ## Rodar no computador
+
+Antes de mudar o código, leia as [notas do projeto](NOTAS.md).
 
 Precisa de Node 22 ou mais novo e de um Postgres local. Os testes apagam as tabelas, então só rodam com o banco em `localhost`.
 
