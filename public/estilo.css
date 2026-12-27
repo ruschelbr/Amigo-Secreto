@@ -167,7 +167,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid #1d3f9e44; outlin
   transform: rotateX(180deg); bottom: 5px; box-shadow: 0 3px 8px #2b121033;
   background: linear-gradient(90deg, transparent calc(50% - 1px), #f1e8e1 50%, transparent calc(50% + 14px)), linear-gradient(#fff, #f7f0ea);
 }
-.fora b { font: 700 38px/1.1 var(--mao); color: var(--caneta); }
+.fora b { font: 700 clamp(30px, (100vw - 88px) / 7.35, 38px)/1.1 var(--mao); color: var(--caneta); } /* cabe em uma linha, longe do lacre */
 .fora small { font-size: 16px; font-weight: 400; line-height: 1.4; color: var(--suave); max-width: 34ch; text-wrap: balance; }
 #dobra:hover .fora b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .aba .dentro { background: linear-gradient(var(--papel) 70%, var(--dobra)); font-size: 27px; font-weight: 600; padding-bottom: 16px; }
