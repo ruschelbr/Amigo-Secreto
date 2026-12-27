@@ -1,0 +1,13 @@
+{
+  "name": "amigo-secreto",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node montagem.mjs",
+    "dev": "node testes/servidor.mjs",
+    "test": "node --test testes/roda.test.mjs testes/sorteio.test.mjs"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  }
+}
